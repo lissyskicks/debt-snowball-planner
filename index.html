@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Private debt snowball and avalanche payoff planner that runs entirely on your device.">
+<title>Debt Snowball &amp; Payoff Planner</title>
+<style>
+:root{
+  --bg:#0A0A0D;--card:#14141A;--card2:#0F0F14;--border:#242430;--border2:#2E2E3C;
+  --blue:#00E5FF;--blue-dim:rgba(0,229,255,.12);--green:#22C55E;--green-dim:rgba(34,197,94,.12);
+  --red:#EF4444;--red-dim:rgba(239,68,68,.1);--text:#F5F7FA;--muted:#A3A3B8;--dim:#6E6E84;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.45;min-height:100vh;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body.noscroll{overflow:hidden}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.app{max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 2px 16px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--blue-dim);border:1px solid rgba(0,229,255,.4);display:grid;place-items:center;flex:none;box-shadow:0 0 18px rgba(0,229,255,.18)}
+.brand h1{font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.2}
+.brand p{font-size:12px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:#1B1B23;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.chip.blue{color:var(--blue);border-color:rgba(0,229,255,.4);background:var(--blue-dim)}
+.chip.red{color:#FF8A8A;border-color:rgba(239,68,68,.45);background:var(--red-dim)}
+.chip.green{color:var(--green);border-color:rgba(34,197,94,.45);background:var(--green-dim)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin-bottom:14px}
+.card-title{font-size:12.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:650;margin-bottom:12px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 2px 12px;flex-wrap:wrap}
+.section-head h2{font-size:18px;font-weight:750;letter-spacing:-.01em}
+.section-head span{font-size:12.5px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Banner + warnings */
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.3);border-radius:16px;padding:13px 14px;margin-bottom:14px}
+.banner p{font-size:13.5px;color:var(--text);flex:1 1 200px}
+.banner p b{color:var(--blue)}
+.warn{background:var(--red-dim);border:1px solid rgba(239,68,68,.42);color:#FFB4B4;border-radius:14px;padding:12px 14px;font-size:13.5px;margin-bottom:14px;line-height:1.45}
+.warn b{color:#FFD0D0}
+.warn.inline{margin:12px 0 0;font-size:12.5px;padding:10px 12px;border-radius:12px}
+
+/* Hero */
+.hero{background:radial-gradient(130% 150% at 100% 0%,rgba(0,229,255,.16),transparent 55%),var(--card);border-color:rgba(0,229,255,.3)}
+.hero-label{font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);font-weight:700}
+.hero-date{font-size:36px;font-weight:800;letter-spacing:-.025em;line-height:1.1;color:#fff;margin:8px 0 16px;overflow-wrap:anywhere}
+.hero-date.small{font-size:26px}
+.hero-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.mini{background:rgba(10,10,13,.55);border:1px solid var(--border);border-radius:12px;padding:10px 12px;min-width:0}
+.mini-label{font-size:12px;color:var(--muted)}
+.mini-val{font-size:18px;font-weight:750;overflow-wrap:anywhere}
+.bar{height:10px;background:#1F1F29;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:linear-gradient(90deg,#00A8C2,var(--blue));border-radius:99px;box-shadow:0 0 12px rgba(0,229,255,.6);transition:width .5s ease;min-width:0}
+.bar.thin{height:7px}
+.bar.done>span{background:var(--green);box-shadow:0 0 10px rgba(34,197,94,.5)}
+.bar-meta{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+
+/* Strategy */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:16px}
+.seg-btn{background:transparent;border:1px solid transparent;color:var(--muted);border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+.seg-btn strong{display:block;font-size:15px;color:var(--text);margin-bottom:1px}
+.seg-btn span{font-size:11.5px;line-height:1.3;display:block}
+.seg-btn.active{background:var(--blue-dim);border-color:rgba(0,229,255,.55)}
+.seg-btn.active strong{color:var(--blue)}
+
+/* Forms */
+.field{display:block;margin-bottom:12px;min-width:0}
+.field>span{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:550}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+input,select{display:block;width:100%;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;min-height:48px;transition:border-color .15s,box-shadow .15s}
+input::placeholder{color:#55556A}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,229,255,.16)}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23A3A3B8' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select option{background:#14141A;color:#F5F7FA}
+input[type=date]{color-scheme:dark;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.affix{position:relative}
+.affix>i{position:absolute;top:50%;transform:translateY(-50%);color:var(--muted);font-style:normal;pointer-events:none;font-size:16px}
+.affix.pre>i{left:14px}.affix.pre>input{padding-left:28px}
+.affix.post>i{right:14px}.affix.post>input{padding-right:32px}
+.form-error{color:#FF9B9B;font-size:13px;margin:2px 0 12px;background:var(--red-dim);border:1px solid rgba(239,68,68,.35);border-radius:10px;padding:9px 11px}
+.hint{font-size:12px;color:var(--dim);margin-top:5px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{flex:1 1 0;min-width:62px;background:var(--card2);border:1px solid var(--border2);color:var(--text);border-radius:99px;padding:10px 8px;font-weight:650;font-size:14px;cursor:pointer;min-height:42px;transition:all .15s}
+.pill.active{border-color:var(--blue);color:var(--blue);background:var(--blue-dim);box-shadow:0 0 12px rgba(0,229,255,.18)}
+.live-result{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px dashed var(--border2);font-size:14px;color:var(--muted);line-height:1.5}
+.live-result b{color:var(--text)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px;padding:11px 16px;font-weight:650;font-size:15px;border:1px solid var(--border2);background:#1B1B24;color:var(--text);cursor:pointer;transition:transform .08s,opacity .15s,background .15s;text-align:center;line-height:1.2}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--blue);color:#00161B;border-color:var(--blue);box-shadow:0 0 18px rgba(0,229,255,.25)}
+.btn-green{background:var(--green);color:#03140A;border-color:var(--green)}
+.btn-danger{background:var(--red-dim);color:#FF8A8A;border-color:rgba(239,68,68,.5)}
+.btn-ghost{background:transparent}
+.btn-sm{min-height:40px;padding:8px 10px;font-size:13.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;min-width:0}
+.stat .lbl{font-size:12px;color:var(--muted);line-height:1.3;margin-bottom:7px}
+.stat .val{font-size:19px;font-weight:780;letter-spacing:-.01em;overflow-wrap:anywhere;line-height:1.2}
+.stat .sub{font-size:11.5px;color:var(--dim);margin-top:4px}
+.stat.accent{border-color:rgba(34,197,94,.35);background:linear-gradient(160deg,rgba(34,197,94,.08),transparent 60%),var(--card)}
+
+/* Compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.compare-col{background:var(--card2);border:1px solid var(--border);border-radius:14px;padding:14px 12px;color:var(--text);text-align:left;cursor:pointer;min-width:0;transition:border-color .15s}
+.compare-col.active{border-color:rgba(0,229,255,.6);box-shadow:inset 0 0 0 1px rgba(0,229,255,.15)}
+.compare-col h3{font-size:15px;font-weight:750;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.compare-col .cap{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.compare-col .big{font-size:22px;font-weight:800;line-height:1.1}
+.compare-col .big small{font-size:12px;color:var(--muted);font-weight:600}
+.compare-col .row{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;margin-top:7px;color:var(--muted)}
+.compare-col .row b{color:var(--text);font-weight:700;text-align:right}
+.compare-col .row b.green{color:var(--green)}
+.best{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green);background:var(--green-dim);border:1px solid rgba(34,197,94,.4);padding:2px 7px;border-radius:99px}
+.note{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+.note b{color:var(--text)}
+
+/* Add debt */
+.add-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;background:none;border:0;color:var(--text);font-size:16px;font-weight:750;cursor:pointer;padding:2px 0;min-height:40px}
+.add-toggle .plus{width:32px;height:32px;border-radius:10px;background:var(--blue-dim);border:1px solid rgba(0,229,255,.45);color:var(--blue);display:grid;place-items:center;font-size:20px;line-height:1;transition:transform .2s}
+.add-toggle[aria-expanded="true"] .plus{transform:rotate(45deg)}
+.debt-form{margin-top:16px}
+
+/* Debt list */
+.debt{position:relative}
+.debt.focus{border-color:rgba(0,229,255,.5);box-shadow:0 0 0 1px rgba(0,229,255,.12),0 0 26px rgba(0,229,255,.07)}
+.debt.paid{opacity:.85;border-color:rgba(34,197,94,.35)}
+.debt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.debt-name{font-size:16.5px;font-weight:750;overflow-wrap:anywhere;line-height:1.3}
+.debt-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.debt-bal{text-align:right;flex:none;max-width:48%}
+.debt-bal .amt{font-size:19px;font-weight:800;overflow-wrap:anywhere;line-height:1.2}
+.debt-bal small{display:block;font-size:11.5px;color:var(--dim);margin-top:2px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.badge-focus{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#00161B;background:var(--blue);padding:3px 9px;border-radius:99px;box-shadow:0 0 14px rgba(0,229,255,.45)}
+.badge-paid{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#03140A;background:var(--green);padding:3px 9px;border-radius:99px}
+.badge-order{font-size:11px;font-weight:700;color:var(--muted);background:#1B1B24;border:1px solid var(--border);padding:2px 8px;border-radius:99px}
+.debt-meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.debt-actions{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin-top:14px}
+.empty{text-align:center;padding:30px 18px;color:var(--muted);font-size:14px}
+.empty b{display:block;color:var(--text);font-size:16px;margin-bottom:6px}
+.empty .btn{margin-top:14px}
+
+/* Timeline */
+.tl{position:relative;padding-left:34px}
+.tl::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--green),rgba(0,229,255,.5),var(--border))}
+.tl-item{position:relative;margin-bottom:12px}
+.tl-dot{position:absolute;left:-34px;top:16px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:2px solid var(--green);display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--green);box-shadow:0 0 12px rgba(34,197,94,.3)}
+.tl-item.never .tl-dot{border-color:var(--red);color:var(--red);box-shadow:none}
+.tl-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+.tl-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tl-name{font-weight:750;font-size:15.5px;overflow-wrap:anywhere}
+.tl-when{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tl-date{font-weight:800;color:var(--green);font-size:15px;text-align:right;flex:none}
+.tl-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.tl-stats div{background:var(--card2);border-radius:10px;padding:8px 10px;min-width:0}
+.tl-stats span{display:block;font-size:11.5px;color:var(--muted)}
+.tl-stats b{font-size:14px;overflow-wrap:anywhere}
+.roll{margin-top:10px;font-size:13px;color:var(--muted);background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.18);border-radius:10px;padding:9px 11px;line-height:1.45}
+.roll b{color:var(--blue)}
+.roll.final{background:var(--green-dim);border-color:rgba(34,197,94,.35);color:#B9F5CE}
+.roll.final b{color:var(--green)}
+.plan-head{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Schedule */
+details.card{padding:0}
+details summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15.5px;min-height:56px}
+details summary::-webkit-details-marker{display:none}
+details summary .chev{width:28px;height:28px;border-radius:8px;background:#1B1B24;display:grid;place-items:center;transition:transform .2s;flex:none;color:var(--muted)}
+details[open] summary .chev{transform:rotate(180deg)}
+details summary small{display:block;font-weight:500;font-size:12.5px;color:var(--muted)}
+.sched-body{padding:0 12px 14px}
+.table-wrap{max-height:460px;overflow:auto;border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;background:#1A1A23;color:var(--muted);font-weight:650;text-align:right;padding:10px 8px;white-space:nowrap;z-index:1;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+td{padding:9px 8px;text-align:right;border-top:1px solid var(--border);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+th:first-child{background:#1A1A23;z-index:2}
+td .m{display:block;font-size:10.5px;color:var(--dim)}
+tr.payoff td{background:rgba(34,197,94,.06)}
+tr.payoff td:first-child{background:#15201A}
+td.int{color:#FFA3A3}
+
+/* History */
+.hist{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+.hist:first-child{border-top:0;padding-top:2px}
+.hist-icon{width:38px;height:38px;border-radius:12px;background:var(--green-dim);border:1px solid rgba(34,197,94,.35);display:grid;place-items:center;color:var(--green);flex:none}
+.hist-main{flex:1;min-width:0}
+.hist-main b{display:block;font-size:14.5px;overflow-wrap:anywhere}
+.hist-main span{font-size:12.5px;color:var(--muted)}
+.hist-amt{font-weight:800;color:var(--green);text-align:right;font-size:15px;white-space:nowrap}
+.icon-btn{width:40px;height:40px;border-radius:10px;background:#1B1B24;border:1px solid var(--border);color:var(--muted);display:grid;place-items:center;cursor:pointer;flex:none}
+.icon-btn:active{background:var(--red-dim);color:var(--red)}
+
+/* Summary */
+.snap-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border);font-size:14px}
+.snap-row:first-of-type{border-top:0}
+.snap-row span{color:var(--muted)}
+.snap-row b{text-align:right;overflow-wrap:anywhere}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--muted);padding:4px 4px 10px;line-height:1.5}
+.privacy svg{flex:none;margin-top:1px}
+
+/* Bottom nav */
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,13,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:50}
+.nav-inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.nav-btn{background:none;border:0;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;font-size:11px;font-weight:650;cursor:pointer;border-radius:12px;position:relative;min-height:54px}
+.nav-btn svg{width:23px;height:23px}
+.nav-btn.active{color:var(--blue)}
+.nav-btn.active::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:var(--blue);box-shadow:0 0 10px var(--blue)}
+
+/* Tabs */
+.tab{display:none;animation:fade .22s ease}
+.tab.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
+.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.66);opacity:0;transition:opacity .18s}
+.sheet{position:relative;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;background:#121218;border:1px solid var(--border2);border-bottom:0;border-radius:22px 22px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .22s ease;-webkit-overflow-scrolling:touch}
+.sheet::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#34343F;margin:2px auto 14px}
+.modal.open .modal-backdrop{opacity:1}
+.modal.open .sheet{transform:none}
+.sheet h3{font-size:19px;font-weight:780;margin-bottom:4px;overflow-wrap:anywhere}
+.sheet .sub{font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media (min-width:640px){
+  .modal{align-items:center}
+  .sheet{border-radius:22px;border-bottom:1px solid var(--border2);max-width:480px;padding-bottom:22px}
+  .sheet::before{display:none}
+  .app{padding-top:28px}
+}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#1E1E28;border:1px solid var(--border2);color:var(--text);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .22s;z-index:200;max-width:calc(100% - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.good{border-color:rgba(34,197,94,.5)}
+
+@media (max-width:360px){
+  .app{padding-left:12px;padding-right:12px}
+  .hero-date{font-size:30px}
+  .stat .val{font-size:17px}
+  .compare-col .big{font-size:19px}
+  .card{padding:15px}
+  .debt-actions{grid-template-columns:1fr 1fr}
+  .debt-actions .btn:first-child{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00E5FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></svg>
+      </div>
+      <div><h1>Debt Snowball</h1><p>&amp; Payoff Planner</p></div>
+    </div>
+    <span id="stratChip" class="chip blue">Snowball</span>
+  </header>
+
+  <main>
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab active" aria-label="Dashboard">
+      <div id="sampleBanner"></div>
+      <div id="planWarning"></div>
+      <div class="card hero" id="hero"></div>
+
+      <div class="card">
+        <div class="card-title">Payoff Strategy</div>
+        <div class="seg" role="group" aria-label="Payoff strategy">
+          <button class="seg-btn" data-strategy="snowball" type="button"><strong>Snowball</strong><span>Smallest balance first</span></button>
+          <button class="seg-btn" data-strategy="avalanche" type="button"><strong>Avalanche</strong><span>Highest APR first</span></button>
+        </div>
+        <label class="field" for="extraInput"><span>Extra Monthly Payment ($)</span>
+          <div class="affix pre"><i>$</i><input id="extraInput" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+        </label>
+        <div class="pills" role="group" aria-label="Extra payment presets">
+          <button class="pill" type="button" data-preset="5000">+$50</button>
+          <button class="pill" type="button" data-preset="10000">+$100</button>
+          <button class="pill" type="button" data-preset="20000">+$200</button>
+          <button class="pill" type="button" data-preset="50000">+$500</button>
+        </div>
+        <div id="liveResult" class="live-result" aria-live="polite"></div>
+      </div>
+
+      <div class="card" id="compareCard"></div>
+      <div class="stats" id="statGrid"></div>
+    </section>
+
+    <!-- DEBTS -->
+    <section id="tab-debts" class="tab" aria-label="Debts">
+      <div class="card">
+        <button class="add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm"><span>Add Debt</span><span class="plus" aria-hidden="true">+</span></button>
+        <form id="addForm" class="debt-form" hidden novalidate></form>
+      </div>
+      <div class="section-head"><h2>Your Debts</h2><span id="debtOrderNote"></span></div>
+      <div id="debtList"></div>
+    </section>
+
+    <!-- PAYOFF PLAN -->
+    <section id="tab-plan" class="tab" aria-label="Payoff Plan">
+      <div class="card" id="planHeader"></div>
+      <div class="section-head"><h2>Payoff Milestones</h2><span id="timelineNote"></span></div>
+      <div id="timeline"></div>
+      <details class="card" id="schedDetails" style="margin-top:18px">
+        <summary><div>Month-by-Month Schedule<small id="schedCount"></small></div><span class="chev" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+        <div class="sched-body" id="schedWrap"></div>
+      </details>
+      <div class="section-head"><h2>Recent Payment History</h2><span id="histCount"></span></div>
+      <div class="card" id="history"></div>
+    </section>
+
+    <!-- SUMMARY -->
+    <section id="tab-summary" class="tab" aria-label="Summary and Export">
+      <div class="section-head" style="margin-top:4px"><h2>Overall Summary</h2></div>
+      <div class="stats" id="summaryStats"></div>
+      <div class="card" id="snapshot"></div>
+      <div class="card">
+        <div class="card-title">Export &amp; Backup</div>
+        <div class="btn-grid">
+          <button class="btn btn-primary" id="btnCsv" type="button">Export CSV</button>
+          <button class="btn" id="btnBackup" type="button">Backup Data</button>
+          <button class="btn" id="btnRestore" type="button">Restore Data</button>
+          <button class="btn btn-danger" id="btnReset" type="button">Reset All Data</button>
+        </div>
+        <input type="file" id="restoreInput" accept=".json,application/json" hidden>
+        <p class="note">CSV opens in Excel, Google Sheets, or Numbers. Backups are JSON files you can restore on any device.</p>
+      </div>
+      <div class="privacy">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+        <span>Your data is saved only in this browser on this device. No login, no server, no tracking. Back up regularly if you clear your browser data.</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Main">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="dashboard" type="button" aria-label="Dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      <span>Dashboard</span></button>
+    <button class="nav-btn" data-tab="debts" type="button" aria-label="Debts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg>
+      <span>Debts</span></button>
+    <button class="nav-btn" data-tab="plan" type="button" aria-label="Payoff Plan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      <span>Payoff Plan</span></button>
+    <button class="nav-btn" data-tab="summary" type="button" aria-label="Summary">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>
+      <span>Summary</span></button>
+  </div>
+</nav>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-backdrop" data-m="backdrop"></div>
+  <div class="sheet" role="dialog" aria-modal="true" id="modalBody"></div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- Constants & helpers ---------- */
+var KEY = 'debtSnowballPlanner.v1';
+var CATS = ['Credit Card','Auto Loan','Student Loan','Personal Loan','Medical','BNPL','Other'];
+var MAX_MONTHS = 600; // 50-year safety cap: never loops forever
+var HIGH_APR = 20;
+var $ = function(s, r){ return (r || document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var usd = new Intl.NumberFormat('en-US', { style:'currency', currency:'USD' });
+var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function fmt(c){ return usd.format((c || 0) / 100); }
+function plain(c){ return ((c || 0) / 100).toFixed(2); }
+function toCents(v){
+  if (v === null || v === undefined) return NaN;
+  var s = String(v).replace(/[$,\s]/g, '');
+  if (s === '' || !/^-?\d*\.?\d*$/.test(s) || s === '.' || s === '-') return NaN;
+  var n = Number(s);
+  return isFinite(n) ? Math.round(n * 100) : NaN;
+}
+function intC(v){ var n = Math.round(Number(v)); return isFinite(n) ? n : 0; }
+function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function isoDate(d){ return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function todayISO(){ return isoDate(new Date()); }
+function daysAgo(n){ var d = new Date(); d.setDate(d.getDate() - n); return isoDate(d); }
+function parseISO(s){ var p = String(s || '').split('-'); var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1); return isNaN(d) ? new Date() : d; }
+function fmtDate(s){ var d = parseISO(s); return MONTHS_SHORT[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function ordinal(n){ var s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
+function pct(n){ return (Math.round(n * 10) / 10).toFixed(n >= 99.95 || n === 0 ? 0 : 1) + '%'; }
+function aprText(a){ return (Math.round(a * 100) / 100) + '%'; }
+function monthDate(n){ var t = new Date(); return new Date(t.getFullYear(), t.getMonth() + n, 1); } // n=1 -> next month
+function monthLong(n){ var d = monthDate(n); return d.toLocaleString('en-US', { month:'long' }) + ' ' + d.getFullYear(); }
+function monthShort(n){ var d = monthDate(n); return MONTHS_SHORT[d.getMonth()] + ' ' + d.getFullYear(); }
+function monthTiny(n){ var d = monthDate(n); return MONTHS_SHORT[d.getMonth()] + " '" + String(d.getFullYear()).slice(2); }
+function fmtDur(m){
+  if (!m) return '0 mos';
+  var y = Math.floor(m / 12), r = m % 12, out = [];
+  if (y) out.push(y + (y === 1 ? ' yr' : ' yrs'));
+  if (r) out.push(r + (r === 1 ? ' mo' : ' mos'));
+  return out.join(' ');
+}
+function monthlyInterest(bal, apr){ return Math.round(bal * apr / 1200); }
+function stratName(s){ return s === 'avalanche' ? 'Avalanche' : 'Snowball'; }
+
+/* ---------- State ---------- */
+function sampleState(){
+  function d(name, cat, bal, start, apr, min, due){
+    return { id: uid(), name: name, category: cat, balance: Math.round(bal * 100), start: Math.round(start * 100), apr: apr, min: Math.round(min * 100), due: due };
+  }
+  var debts = [
+    d('Store Card', 'Credit Card', 650, 1100, 26.99, 35, 8),
+    d('Visa Card', 'Credit Card', 2400, 3600, 21.49, 72, 15),
+    d('Medical Bill', 'Medical', 1150, 1800, 0, 50, 1),
+    d('Auto Loan', 'Auto Loan', 8900, 16500, 6.9, 285, 20),
+    d('Personal Loan', 'Personal Loan', 4200, 7000, 12.5, 140, 25)
+  ];
+  var payments = [
+    { id: uid(), debtId: debts[0].id, debtName: 'Store Card', amount: 15000, date: daysAgo(4), created: Date.now() - 4e8 },
+    { id: uid(), debtId: debts[1].id, debtName: 'Visa Card', amount: 27200, date: daysAgo(11), created: Date.now() - 1e9 },
+    { id: uid(), debtId: debts[3].id, debtName: 'Auto Loan', amount: 28500, date: daysAgo(18), created: Date.now() - 1.6e9 },
+    { id: uid(), debtId: debts[2].id, debtName: 'Medical Bill', amount: 5000, date: daysAgo(26), created: Date.now() - 2.2e9 }
+  ];
+  return { version: 1, sample: true, strategy: 'snowball', extra: 20000, debts: debts, payments: payments };
+}
+function emptyState(){ return { version: 1, sample: false, strategy: 'snowball', extra: 0, debts: [], payments: [] }; }
+
+function normalize(o){
+  if (!o || typeof o !== 'object' || !Array.isArray(o.debts)) throw new Error('This file is not a valid planner backup.');
+  var debts = o.debts.filter(function(d){ return d && typeof d === 'object'; }).map(function(d){
+    var bal = Math.max(0, intC(d.balance));
+    return {
+      id: String(d.id || uid()),
+      name: String(d.name || 'Debt').slice(0, 60),
+      category: CATS.indexOf(d.category) >= 0 ? d.category : 'Other',
+      balance: bal,
+      start: Math.max(bal, intC(d.start)),
+      apr: clamp(Number(d.apr) || 0, 0, 100),
+      min: Math.max(0, intC(d.min)),
+      due: clamp(parseInt(d.due, 10) || 1, 1, 31)
+    };
+  });
+  var payments = (Array.isArray(o.payments) ? o.payments : []).filter(function(p){ return p && typeof p === 'object'; }).map(function(p){
+    return {
+      id: String(p.id || uid()),
+      debtId: String(p.debtId || ''),
+      debtName: String(p.debtName || 'Debt').slice(0, 60),
+      amount: Math.max(0, intC(p.amount)),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(p.date) ? p.date : todayISO(),
+      created: Number(p.created) || Date.now()
+    };
+  }).filter(function(p){ return p.amount > 0; });
+  return {
+    version: 1,
+    sample: !!o.sample,
+    strategy: o.strategy === 'avalanche' ? 'avalanche' : 'snowball',
+    extra: Math.max(0, intC(o.extra)),
+    debts: debts,
+    payments: payments
+  };
+}
+
+var state;
+function load(){
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { state = normalize(JSON.parse(raw)); return; }
+  } catch (e) { /* fall through to sample */ }
+  state = sampleState();
+  save();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast('Could not save — storage may be full or disabled.'); }
+}
+
+/* ---------- Payoff engine (all integer cents) ---------- */
+function sortFor(list, strategy){
+  return list.slice().sort(function(a, b){
+    if (strategy === 'avalanche') return (b.apr - a.apr) || (a.bal - b.bal) || a.name.localeCompare(b.name);
+    return (a.bal - b.bal) || (b.apr - a.apr) || a.name.localeCompare(b.name);
+  });
+}
+
+function simulate(debts, extra, strategy, minimumsOnly){
+  var ds = debts.filter(function(d){ return d.balance > 0; }).map(function(d){
+    return { id: d.id, name: d.name, min: d.min, apr: d.apr, bal: d.balance, startBal: d.balance, interest: 0, paid: 0, month: null };
+  });
+  var order = sortFor(ds, strategy);
+  var minSum = ds.reduce(function(s, d){ return s + d.min; }, 0);
+  var budget = minSum + (minimumsOnly ? 0 : extra);
+  var schedule = [], m = 0, totalInterest = 0, totalPaid = 0;
+  var remaining = ds.reduce(function(s, d){ return s + d.bal; }, 0);
+  var startTotal = remaining;
+
+  while (remaining > 0 && m < MAX_MONTHS) {
+    m++;
+    var mInt = 0, mPaid = 0, payoffs = [], i, d, p;
+    // 1) Interest accrues
+    for (i = 0; i < order.length; i++) {
+      d = order[i]; if (d.bal <= 0) continue;
+      var it = monthlyInterest(d.bal, d.apr);
+      d.bal += it; d.interest += it; mInt += it;
+    }
+    if (minimumsOnly) {
+      for (i = 0; i < order.length; i++) {
+        d = order[i]; if (d.bal <= 0) continue;
+        p = Math.min(d.min, d.bal); d.bal -= p; d.paid += p; mPaid += p;
+      }
+    } else {
+      var avail = budget;
+      // 2) Minimums on every open debt
+      for (i = 0; i < order.length; i++) {
+        d = order[i]; if (d.bal <= 0 || avail <= 0) continue;
+        p = Math.min(d.min, d.bal, avail); d.bal -= p; d.paid += p; avail -= p; mPaid += p;
+      }
+      // 3) Everything left (extra + freed minimums) snowballs into the focus debt, cascading
+      for (i = 0; i < order.length && avail > 0; i++) {
+        d = order[i]; if (d.bal <= 0) continue;
+        p = Math.min(avail, d.bal); d.bal -= p; d.paid += p; avail -= p; mPaid += p;
+      }
+    }
+    for (i = 0; i < order.length; i++) {
+      d = order[i];
+      if (d.bal === 0 && d.month === null) { d.month = m; payoffs.push(d.name); }
+    }
+    totalInterest += mInt; totalPaid += mPaid;
+    remaining = order.reduce(function(s, x){ return s + x.bal; }, 0);
+    schedule.push({ m: m, paid: mPaid, interest: mInt, principal: mPaid - mInt, remaining: remaining, payoffs: payoffs });
+    if (remaining > startTotal * 50 + 1e10) break; // runaway growth guard
+  }
+  return {
+    months: m, feasible: remaining === 0, totalInterest: totalInterest, totalPaid: totalPaid,
+    schedule: schedule, debts: order, budget: budget, minSum: minSum, remaining: remaining, startTotal: startTotal
+  };
+}
+
+function computePlans(){
+  var plan = simulate(state.debts, state.extra, state.strategy, false);
+  var snow = state.strategy === 'snowball' ? plan : simulate(state.debts, state.extra, 'snowball', false);
+  var aval = state.strategy === 'avalanche' ? plan : simulate(state.debts, state.extra, 'avalanche', false);
+  var base = simulate(state.debts, 0, 'snowball', true);
+  return { plan: plan, snow: snow, aval: aval, base: base };
+}
+function savedInterest(P, p){ return P.base.feasible ? Math.max(0, P.base.totalInterest - p.totalInterest) : null; }
+function savedMonths(P, p){ return P.base.feasible ? Math.max(0, P.base.months - p.months) : null; }
+
+function totals(){
+  var bal = 0, start = 0, mins = 0, wsum = 0;
+  state.debts.forEach(function(d){
+    bal += d.balance; start += Math.max(d.start, d.balance);
+    if (d.balance > 0) mins += d.min;
+    wsum += d.balance * d.apr;
+  });
+  return { bal: bal, start: start, paid: start - bal, mins: mins, wapr: bal > 0 ? wsum / bal : 0, pctPaid: start > 0 ? (start - bal) / start * 100 : 0 };
+}
+function debtWarning(d){
+  if (d.balance <= 0) return '';
+  var mi = monthlyInterest(d.balance, d.apr);
+  if (d.apr > 0 && d.min <= mi) {
+    return 'Minimum of <b>' + fmt(d.min) + '</b> doesn\u2019t cover about <b>' + fmt(mi) + '/mo</b> in interest. On minimums alone this balance never shrinks — it only gets paid through your snowball budget.';
+  }
+  if (d.min === 0) return 'No minimum payment set. This debt only gets paid once your extra payments reach it.';
+  return '';
+}
+
+/* ---------- Rendering ---------- */
+var P = null;
+function render(){
+  P = computePlans();
+  renderHeader(); renderDashboard(); renderDebts(); renderPlan(); renderSummary();
+}
+
+function renderHeader(){
+  $('#stratChip').textContent = stratName(state.strategy);
+}
+
+function renderDashboard(){
+  var T = totals(), plan = P.plan;
+  var active = state.debts.filter(function(d){ return d.balance > 0; });
+
+  $('#sampleBanner').innerHTML = state.sample
+    ? '<div class="banner"><p><b>Sample data loaded.</b> Explore the charts, then clear it to add your own debts.</p><button class="btn btn-sm btn-primary" id="clearSample" type="button">Clear Sample Data</button></div>'
+    : '';
+
+  var warnings = state.debts.filter(function(d){ return d.balance > 0 && d.apr > 0 && d.min <= monthlyInterest(d.balance, d.apr); });
+  var w = '';
+  if (active.length && !plan.feasible) {
+    w += '<div class="warn"><b>Your current budget can\u2019t pay these debts off.</b> Interest is growing faster than your payments. Increase your extra monthly payment or raise minimums to get a debt-free date.</div>';
+  }
+  if (warnings.length) {
+    w += '<div class="warn"><b>' + warnings.length + (warnings.length === 1 ? ' debt has a minimum that doesn\u2019t' : ' debts have minimums that don\u2019t') + ' cover monthly interest:</b> ' + warnings.map(function(d){ return esc(d.name); }).join(', ') + '. See the Debts tab.</div>';
+  }
+  $('#planWarning').innerHTML = w;
+
+  var h;
+  if (!state.debts.length) {
+    h = '<div class="hero-label">Debt-Free Date</div><div class="hero-date small">Add your debts to begin</div>' +
+        '<p class="muted" style="font-size:14px;margin-bottom:14px">Enter each balance, APR, and minimum payment and your exact debt-free month appears here.</p>' +
+        '<button class="btn btn-primary block" type="button" data-goto="debts">Add Your First Debt</button>';
+  } else if (!active.length) {
+    h = '<div class="hero-label" style="color:var(--green)">Congratulations</div><div class="hero-date" style="color:var(--green)">You\u2019re Debt-Free!</div>' +
+        '<div class="bar done"><span style="width:100%"></span></div><div class="bar-meta"><span>100% paid off</span><span>' + fmt(T.paid) + ' paid</span></div>';
+  } else {
+    var dateTxt = plan.feasible ? monthLong(plan.months) : 'Not reachable';
+    h = '<div class="hero-label">Projected Debt-Free Date</div>' +
+        '<div class="hero-date' + (plan.feasible ? '' : ' small red') + '">' + dateTxt + '</div>' +
+        '<div class="hero-row">' +
+          '<div class="mini"><div class="mini-label">Months remaining</div><div class="mini-val num">' + (plan.feasible ? plan.months : '50+ yrs') + '</div>' + (plan.feasible ? '<div class="mini-label">' + fmtDur(plan.months) + '</div>' : '') + '</div>' +
+          '<div class="mini"><div class="mini-label">Total debt left</div><div class="mini-val num">' + fmt(T.bal) + '</div><div class="mini-label">' + active.length + ' open ' + (active.length === 1 ? 'debt' : 'debts') + '</div></div>' +
+        '</div>' +
+        '<div class="bar"><span style="width:' + clamp(T.pctPaid, 0, 100).toFixed(2) + '%"></span></div>' +
+        '<div class="bar-meta"><span><b class="blue">' + pct(T.pctPaid) + '</b> paid off</span><span>' + fmt(T.paid) + ' of ' + fmt(T.start) + '</span></div>';
+  }
+  $('#hero').innerHTML = h;
+
+  $$('.seg-btn').forEach(function(b){ b.classList.toggle('active', b.dataset.strategy === state.strategy); b.setAttribute('aria-pressed', b.dataset.strategy === state.strategy); });
+  var ei = $('#extraInput');
+  if (document.activeElement !== ei) ei.value = state.extra ? plain(state.extra) : '';
+  $$('.pill').forEach(function(b){ b.classList.toggle('active', +b.dataset.preset === state.extra); });
+
+  var saved = savedInterest(P, plan);
+  var lr;
+  if (!active.length) lr = 'Add debts with a balance to see live results.';
+  else if (!plan.feasible) lr = '<span class="red">Budget of ' + fmt(plan.budget) + '/mo can\u2019t outpace interest.</span> Try a larger extra payment.';
+  else {
+    lr = 'Debt-free <b>' + monthShort(plan.months) + '</b> (' + fmtDur(plan.months) + ') with <b>' + fmt(plan.budget) + '/mo</b>. ';
+    lr += saved === null ? '<span class="green">Pays off debts that minimums alone never would.</span>'
+                         : '<span class="green">Saves ' + fmt(saved) + ' in interest</span> vs. minimums only.';
+  }
+  $('#liveResult').innerHTML = lr;
+
+  // Comparison
+  var s = P.snow, a = P.aval;
+  function col(key, p, cap){
+    var si = savedInterest(P, p), sm = savedMonths(P, p);
+    var better = key === 'snowball' ? s : a, other = key === 'snowball' ? a : s;
+    var isBest = active.length && better.feasible && (!other.feasible || better.totalInterest < other.totalInterest || (better.totalInterest === other.totalInterest && better.months < other.months));
+    return '<button type="button" class="compare-col' + (state.strategy === key ? ' active' : '') + '" data-strategy="' + key + '" aria-label="Use ' + stratName(key) + '">' +
+      '<h3><span>' + stratName(key) + '</span>' + (isBest ? '<span class="best">Best</span>' : '') + '</h3>' +
+      '<div class="cap">' + cap + '</div>' +
+      (p.feasible
+        ? '<div class="big num">' + p.months + ' <small>months</small></div><div class="cap" style="margin:2px 0 0">' + monthShort(p.months) + '</div>'
+        : '<div class="big red" style="font-size:16px">Not reachable</div>') +
+      '<div class="row"><span>Interest paid</span><b class="num">' + (p.feasible ? fmt(p.totalInterest) : '—') + '</b></div>' +
+      '<div class="row"><span>Interest saved</span><b class="num green">' + (p.feasible ? (si === null ? 'vs. never' : fmt(si)) : '—') + '</b></div>' +
+      '<div class="row"><span>Months saved</span><b class="num green">' + (p.feasible ? (sm === null ? '—' : sm) : '—') + '</b></div>' +
+    '</button>';
+  }
+  var diff = '';
+  if (active.length && s.feasible && a.feasible) {
+    var di = s.totalInterest - a.totalInterest, dm = s.months - a.months;
+    if (di === 0 && dm === 0) diff = 'Both methods finish at the same time with the same interest for your debts.';
+    else {
+      var parts = [];
+      if (di > 0) parts.push('<b>Avalanche</b> saves <b class="green">' + fmt(di) + '</b> more interest');
+      else if (di < 0) parts.push('<b>Snowball</b> saves <b class="green">' + fmt(-di) + '</b> more interest');
+      if (dm > 0) parts.push('Avalanche finishes <b>' + dm + ' mo</b> sooner');
+      else if (dm < 0) parts.push('Snowball finishes <b>' + (-dm) + ' mo</b> sooner');
+      else parts.push('both finish the same month');
+      diff = parts.join('; ') + '. Snowball gives faster early wins; Avalanche minimizes interest.';
+    }
+  }
+  $('#compareCard').innerHTML = '<div class="card-title">Snowball vs. Avalanche</div>' +
+    '<div class="compare">' + col('snowball', s, 'Smallest balance first') + col('avalanche', a, 'Highest APR first') + '</div>' +
+    '<p class="note">' + (diff || 'Savings are compared with paying only the minimum on each debt.') + (diff ? '' : '') + '</p>' +
+    (P.base.feasible || !active.length ? '' : '<p class="note">Paying minimums only would never clear at least one debt, so savings show as “vs. never”.</p>');
+
+  // Stats
+  $('#statGrid').innerHTML =
+    stat('Total Debt Remaining', fmt(T.bal), active.length + ' open') +
+    stat('Total Minimums / Mo', fmt(T.mins), '+ ' + fmt(state.extra) + ' extra') +
+    stat('Total Interest Projected', active.length ? (plan.feasible ? fmt(plan.totalInterest) : 'Unbounded') : fmt(0), stratName(state.strategy) + ' plan', plan.feasible ? '' : 'red') +
+    stat('Interest Saved vs. Minimums Only', active.length && plan.feasible ? (saved === null ? 'All of it' : fmt(saved)) : fmt(0), P.base.feasible ? 'Min-only: ' + fmt(P.base.totalInterest) : (active.length ? 'Minimums never finish' : ''), 'green', true);
+}
+function stat(lbl, val, sub, cls, accent){
+  return '<div class="stat' + (accent ? ' accent' : '') + '"><div class="lbl">' + lbl + '</div><div class="val num ' + (cls || '') + '">' + val + '</div>' + (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
+}
+
+function orderedDebts(){
+  var active = state.debts.filter(function(d){ return d.balance > 0; }).map(function(d){ return { d: d, bal: d.balance, apr: d.apr, name: d.name }; });
+  var ord = sortFor(active, state.strategy).map(function(x){ return x.d; });
+  var paid = state.debts.filter(function(d){ return d.balance <= 0; });
+  return ord.concat(paid);
+}
+
+function renderDebts(){
+  var list = orderedDebts();
+  var payoffMap = {};
+  P.plan.debts.forEach(function(x){ payoffMap[x.id] = x; });
+  $('#debtOrderNote').textContent = list.length ? 'Ordered by ' + stratName(state.strategy) : '';
+  var toggle = $('#addToggle'), form = $('#addForm');
+  if (!state.debts.length && form.hidden) { form.hidden = false; toggle.setAttribute('aria-expanded', 'true'); }
+
+  if (!list.length) {
+    $('#debtList').innerHTML = '<div class="card empty"><b>No debts yet</b>Use the Add Debt form above to enter your first balance.</div>';
+    return;
+  }
+  var focusId = null, rank = 0;
+  $('#debtList').innerHTML = list.map(function(d){
+    var isPaid = d.balance <= 0;
+    if (!isPaid) rank++;
+    var isFocus = !isPaid && focusId === null;
+    if (isFocus) focusId = d.id;
+    var start = Math.max(d.start, d.balance);
+    var paidPct = start > 0 ? (start - d.balance) / start * 100 : 100;
+    var po = payoffMap[d.id];
+    var aprCls = d.apr >= HIGH_APR ? 'red' : (d.apr === 0 ? 'green' : '');
+    var badges = '';
+    if (isFocus) badges += '<span class="badge-focus">#1 Focus</span>';
+    else if (!isPaid) badges += '<span class="badge-order">#' + rank + '</span>';
+    if (isPaid) badges += '<span class="badge-paid">Paid Off</span>';
+    var warn = debtWarning(d);
+    return '<div class="card debt' + (isFocus ? ' focus' : '') + (isPaid ? ' paid' : '') + '">' +
+      '<div class="badges">' + badges + '</div>' +
+      '<div class="debt-top"><div style="min-width:0"><div class="debt-name">' + esc(d.name) + '</div>' +
+        '<div class="debt-sub">' + esc(d.category) + ' \u00b7 Due ' + ordinal(d.due) + '</div></div>' +
+        '<div class="debt-bal"><div class="amt num' + (isPaid ? ' green' : '') + '">' + fmt(d.balance) + '</div><small>of ' + fmt(start) + '</small></div></div>' +
+      '<div class="debt-meta">' +
+        '<span class="chip ' + aprCls + '">' + (d.apr >= HIGH_APR ? '\u26a0 ' : '') + aprText(d.apr) + ' APR</span>' +
+        '<span class="chip">Min ' + fmt(d.min) + '/mo</span>' +
+        (!isPaid ? '<span class="chip ' + (po && po.month ? 'blue' : 'red') + '">' + (po && po.month ? 'Paid off ' + monthShort(po.month) : 'No payoff date') + '</span>' : '') +
+      '</div>' +
+      '<div class="bar thin' + (isPaid ? ' done' : '') + '"><span style="width:' + clamp(paidPct, 0, 100).toFixed(2) + '%"></span></div>' +
+      '<div class="bar-meta"><span>' + pct(paidPct) + ' paid</span><span>' + fmt(start - d.balance) + ' paid down</span></div>' +
+      (warn ? '<div class="warn inline">' + warn + '</div>' : '') +
+      '<div class="debt-actions">' +
+        '<button class="btn btn-sm btn-primary" type="button" data-act="log" data-id="' + esc(d.id) + '"' + (isPaid ? ' disabled style="opacity:.45"' : '') + '>+ Log Payment</button>' +
+        '<button class="btn btn-sm" type="button" data-act="edit" data-id="' + esc(d.id) + '">Edit</button>' +
+        '<button class="btn btn-sm btn-danger" type="button" data-act="del" data-id="' + esc(d.id) + '">Delete</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+function renderPlan(){
+  var plan = P.plan, T = totals();
+  var active = state.debts.filter(function(d){ return d.balance > 0; });
+  $('#planHeader').innerHTML = '<div class="card-title">' + stratName(state.strategy) + ' Plan</div>' +
+    '<div class="plan-head">' +
+      '<div class="mini"><div class="mini-label">Debt-free</div><div class="mini-val ' + (active.length && !plan.feasible ? 'red' : 'blue') + '">' + (!active.length ? 'Now' : plan.feasible ? monthShort(plan.months) : 'Not reachable') + '</div></div>' +
+      '<div class="mini"><div class="mini-label">Monthly budget</div><div class="mini-val num">' + fmt(plan.budget) + '</div></div>' +
+      '<div class="mini"><div class="mini-label">Total interest</div><div class="mini-val num">' + (plan.feasible ? fmt(plan.totalInterest) : '—') + '</div></div>' +
+      '<div class="mini"><div class="mini-label">Total to pay</div><div class="mini-val num">' + (plan.feasible ? fmt(plan.totalPaid) : '—') + '</div></div>' +
+    '</div>' +
+    '<p class="note">Minimums ' + fmt(plan.minSum) + ' + extra ' + fmt(state.extra) + '. As each debt hits $0, its minimum rolls into the next target.</p>';
+
+  // Timeline
+  var items = plan.debts.slice().sort(function(a, b){
+    if (a.month === null && b.month === null) return 0;
+    if (a.month === null) return 1; if (b.month === null) return -1;
+    return a.month - b.month;
+  });
+  $('#timelineNote').textContent = items.length ? items.length + ' milestones' : '';
+  if (!items.length) {
+    $('#timeline').innerHTML = '<div class="card empty"><b>' + (state.debts.length ? 'Everything is paid off' : 'No debts to plan') + '</b>' + (state.debts.length ? 'Nice work — there are no open balances.' : 'Add debts to see your payoff milestones.') + '</div>';
+  } else {
+    var power = state.extra;
+    $('#timeline').innerHTML = '<div class="tl">' + items.map(function(d, i){
+      var next = items[i + 1];
+      var never = d.month === null;
+      var roll;
+      if (never) roll = '<div class="roll" style="border-color:rgba(239,68,68,.35);background:var(--red-dim);color:#FFB4B4">Not paid off within 50 years at the current budget.</div>';
+      else {
+        power += d.min;
+        if (next && next.month !== null) roll = '<div class="roll">Frees <b>' + fmt(d.min) + '/mo</b> \u2192 rolls into <b>' + esc(next.name) + '</b>. Snowball power now <b>' + fmt(power) + '/mo</b> on top of its ' + fmt(next.min) + ' minimum.</div>';
+        else if (next) roll = '<div class="roll">Frees <b>' + fmt(d.min) + '/mo</b> \u2192 rolls into <b>' + esc(next.name) + '</b>.</div>';
+        else roll = '<div class="roll final">\uD83C\uDF89 <b>Final debt</b> — you\u2019re debt-free in ' + monthLong(d.month) + '! That\u2019s ' + fmt(plan.budget) + '/mo back in your pocket.</div>';
+      }
+      return '<div class="tl-item' + (never ? ' never' : '') + '"><div class="tl-dot">' + (i + 1) + '</div><div class="tl-card">' +
+        '<div class="tl-head"><div style="min-width:0"><div class="tl-name">' + esc(d.name) + '</div><div class="tl-when">' + (never ? 'Stuck' : 'Month ' + d.month + ' \u00b7 ' + fmtDur(d.month)) + '</div></div>' +
+        '<div class="tl-date' + (never ? ' red' : '') + '">' + (never ? '\u2014' : monthShort(d.month)) + '</div></div>' +
+        '<div class="tl-stats"><div><span>Balance today</span><b class="num">' + fmt(d.startBal) + '</b></div><div><span>Interest cost</span><b class="num ' + (d.interest ? 'red' : 'green') + '">' + fmt(d.interest) + '</b></div></div>' +
+        roll + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  $('#schedCount').textContent = plan.schedule.length ? plan.schedule.length + ' months' + (plan.feasible ? '' : ' (capped at 50 yrs)') : 'No payments scheduled';
+  if ($('#schedDetails').open) renderSchedule();
+
+  // History
+  var hist = state.payments.slice().sort(function(a, b){ return b.date < a.date ? -1 : b.date > a.date ? 1 : b.created - a.created; });
+  $('#histCount').textContent = hist.length ? hist.length + (hist.length === 1 ? ' payment' : ' payments') : '';
+  if (!hist.length) {
+    $('#history').innerHTML = '<div class="empty" style="padding:18px 8px"><b>No payments logged</b>Tap \u201c+ Log Payment\u201d on any debt to record one.</div>';
+  } else {
+    var shown = hist.slice(0, 50);
+    $('#history').innerHTML = shown.map(function(p){
+      var exists = state.debts.some(function(d){ return d.id === p.debtId; });
+      return '<div class="hist"><div class="hist-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></div>' +
+        '<div class="hist-main"><b>' + esc(p.debtName) + '</b><span>' + fmtDate(p.date) + (exists ? '' : ' \u00b7 debt removed') + '</span></div>' +
+        '<div class="hist-amt num">\u2212' + fmt(p.amount) + '</div>' +
+        '<button class="icon-btn" type="button" data-delpay="' + esc(p.id) + '" aria-label="Delete payment"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></div>';
+    }).join('') + (hist.length > 50 ? '<p class="note">Showing the 50 most recent. Export CSV for the full history.</p>' : '');
+  }
+}
+
+function renderSchedule(){
+  var plan = P.plan;
+  if (!plan.schedule.length) { $('#schedWrap').innerHTML = '<p class="note" style="padding:0 6px">Nothing to schedule.</p>'; return; }
+  var rows = plan.schedule.map(function(r){
+    var po = r.payoffs.length;
+    return '<tr' + (po ? ' class="payoff"' : '') + '><td>' + monthTiny(r.m) + '<span class="m">#' + r.m + (po ? ' \u2713 ' + esc(r.payoffs.join(', ')) : '') + '</span></td>' +
+      '<td>' + fmt(r.paid) + '</td><td>' + fmt(r.principal) + '</td><td class="int">' + fmt(r.interest) + '</td><td>' + fmt(r.remaining) + '</td></tr>';
+  }).join('');
+  $('#schedWrap').innerHTML = '<div class="table-wrap"><table><thead><tr><th>Month</th><th>Total Paid</th><th>Principal</th><th>Interest</th><th>Remaining</th></tr></thead><tbody>' + rows +
+    '</tbody></table></div><p class="note">Green rows mark a debt reaching $0. Interest is calculated monthly (APR \u00f7 12) and rounded to the cent.</p>';
+}
+
+function renderSummary(){
+  var T = totals(), plan = P.plan, saved = savedInterest(P, plan);
+  var active = state.debts.filter(function(d){ return d.balance > 0; });
+  $('#summaryStats').innerHTML =
+    stat('Total Starting Debt', fmt(T.start)) +
+    stat('Total Paid Off', fmt(T.paid), pct(T.pctPaid) + ' complete', 'green') +
+    stat('Total Remaining', fmt(T.bal), active.length + ' open') +
+    stat('Weighted Average APR', aprText(Math.round(T.wapr * 100) / 100), 'Weighted by balance', T.wapr >= HIGH_APR ? 'red' : '') +
+    stat('Monthly Debt Budget', fmt(T.mins + state.extra), fmt(T.mins) + ' min + ' + fmt(state.extra) + ' extra', 'blue') +
+    stat('Total Interest Saved', active.length && plan.feasible ? (saved === null ? 'All of it' : fmt(saved)) : fmt(0), 'vs. minimums only', 'green', true);
+
+  $('#snapshot').innerHTML = '<div class="card-title">Plan Snapshot</div>' +
+    snap('Strategy', stratName(state.strategy)) +
+    snap('Debt-free date', !active.length ? 'Now' : plan.feasible ? monthLong(plan.months) : 'Not reachable') +
+    snap('Time remaining', !active.length ? '\u2014' : plan.feasible ? fmtDur(plan.months) : '50+ years') +
+    snap('Projected interest', plan.feasible ? fmt(plan.totalInterest) : '\u2014') +
+    snap('Total of all payments', plan.feasible ? fmt(plan.totalPaid) : '\u2014') +
+    snap('Payments logged', state.payments.length + ' (' + fmt(state.payments.reduce(function(s, p){ return s + p.amount; }, 0)) + ')');
+}
+function snap(a, b){ return '<div class="snap-row"><span>' + a + '</span><b>' + b + '</b></div>'; }
+
+/* ---------- Debt form ---------- */
+function debtFields(d){
+  d = d || {};
+  var has = !!d.id;
+  return '<div class="form-error" hidden></div>' +
+    '<label class="field"><span>Debt Name</span><input name="name" type="text" maxlength="60" placeholder="e.g. Chase Freedom" autocomplete="off" value="' + esc(d.name || '') + '"></label>' +
+    '<label class="field"><span>Category</span><select name="category">' + CATS.map(function(c){ return '<option' + ((d.category || 'Credit Card') === c ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' +
+    '<div class="grid2">' +
+      '<label class="field"><span>Current Balance ($)</span><div class="affix pre"><i>$</i><input name="balance" type="text" inputmode="decimal" placeholder="0.00" value="' + (has ? plain(d.balance) : '') + '"></div></label>' +
+      '<label class="field"><span>Starting Balance ($)</span><div class="affix pre"><i>$</i><input name="start" type="text" inputmode="decimal" placeholder="Same" value="' + (has ? plain(d.start) : '') + '"></div></label>' +
+      '<label class="field"><span>APR (%)</span><div class="affix post"><i>%</i><input name="apr" type="text" inputmode="decimal" placeholder="0" value="' + (has ? d.apr : '') + '"></div></label>' +
+      '<label class="field"><span>Min Payment ($)</span><div class="affix pre"><i>$</i><input name="min" type="text" inputmode="decimal" placeholder="0.00" value="' + (has ? plain(d.min) : '') + '"></div></label>' +
+    '</div>' +
+    '<label class="field"><span>Due Day (1\u201331)</span><input name="due" type="text" inputmode="numeric" maxlength="2" placeholder="15" value="' + (has ? d.due : '') + '"></label>' +
+    '<p class="hint" style="margin:-4px 0 14px">Starting balance tracks your progress. Leave it blank to use the current balance.</p>';
+}
+function readDebtForm(form){
+  var g = function(n){ return (form.elements[n].value || '').trim(); };
+  var name = g('name');
+  if (!name) return { error: 'Please enter a debt name.' };
+  var bal = toCents(g('balance'));
+  if (isNaN(bal) || bal < 0) return { error: 'Enter a valid current balance (0 or more).' };
+  if (bal > 1e11) return { error: 'That balance looks too large.' };
+  var start = g('start') === '' ? bal : toCents(g('start'));
+  if (isNaN(start) || start < 0) return { error: 'Enter a valid starting balance, or leave it blank.' };
+  var aprS = g('apr').replace('%', '');
+  var apr = aprS === '' ? 0 : Number(aprS);
+  if (!isFinite(apr) || apr < 0 || apr > 100 || !/^\d*\.?\d*$/.test(aprS)) return { error: 'APR must be a number between 0 and 100.' };
+  var min = toCents(g('min'));
+  if (isNaN(min) || min < 0) return { error: 'Enter a minimum monthly payment (0 or more).' };
+  var due = g('due') === '' ? 1 : Number(g('due'));
+  if (!Number.isInteger(due) || due < 1 || due > 31) return { error: 'Due day must be a whole number from 1 to 31.' };
+  return { data: { name: name.slice(0, 60), category: CATS.indexOf(g('category')) >= 0 ? g('category') : 'Other', balance: bal, start: Math.max(start, bal), apr: Math.round(apr * 1000) / 1000, min: min, due: due } };
+}
+function showFormError(form, msg){
+  var e = form.querySelector('.form-error');
+  if (!e) return;
+  if (msg) { e.textContent = msg; e.hidden = false; } else e.hidden = true;
+}
+
+/* ---------- Modal, confirm, toast ---------- */
+var modal = $('#modal'), modalCb = null, modalToken = 0, toastTimer = null;
+function openModal(html, onClose){
+  modalToken++;
+  $('#modalBody').innerHTML = html;
+  modal.hidden = false;
+  modalCb = onClose || null;
+  document.body.classList.add('noscroll');
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ modal.classList.add('open'); }); });
+}
+function closeModal(result){
+  if (modal.hidden) return;
+  var tok = modalToken, cb = modalCb;
+  modalCb = null;
+  modal.classList.remove('open');
+  document.body.classList.remove('noscroll');
+  setTimeout(function(){ if (tok === modalToken) { modal.hidden = true; $('#modalBody').innerHTML = ''; } }, 230);
+  if (cb) cb(result);
+}
+function confirmBox(title, message, okLabel, danger){
+  return new Promise(function(resolve){
+    openModal('<h3>' + title + '</h3><p class="sub">' + message + '</p><div class="modal-actions"><button class="btn" type="button" data-m="cancel">Cancel</button><button class="btn ' + (danger === false ? 'btn-primary' : 'btn-danger') + '" type="button" data-m="ok">' + (okLabel || 'Confirm') + '</button></div>',
+      function(r){ resolve(r === true); });
+  });
+}
+function toast(msg, good){
+  var t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (good ? ' good' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.className = 'toast'; }, 2600);
+}
+
+/* ---------- Actions ---------- */
+function findDebt(id){ for (var i = 0; i < state.debts.length; i++) if (state.debts[i].id === id) return state.debts[i]; return null; }
+function commit(){ save(); render(); }
+
+function openLogPayment(id){
+  var d = findDebt(id); if (!d) return;
+  openModal('<h3>Log Payment</h3><p class="sub">' + esc(d.name) + ' \u00b7 Balance <b class="num">' + fmt(d.balance) + '</b></p>' +
+    '<form id="payForm" data-id="' + esc(d.id) + '" novalidate><div class="form-error" hidden></div>' +
+    '<label class="field"><span>Payment Amount ($)</span><div class="affix pre"><i>$</i><input name="amount" type="text" inputmode="decimal" placeholder="' + plain(Math.min(d.min || d.balance, d.balance)) + '"></div></label>' +
+    '<div class="pills" style="margin-bottom:14px">' +
+      (d.min > 0 && d.min < d.balance ? '<button class="pill" type="button" data-fill="' + plain(d.min) + '">Minimum</button>' : '') +
+      '<button class="pill" type="button" data-fill="' + plain(d.balance) + '">Pay in full</button></div>' +
+    '<label class="field"><span>Payment Date</span><input name="date" type="date" value="' + todayISO() + '" max="' + todayISO() + '"></label>' +
+    '<div class="modal-actions"><button class="btn" type="button" data-m="cancel">Cancel</button><button class="btn btn-primary" type="submit">Save Payment</button></div></form>');
+}
+function savePayment(form){
+  var d = findDebt(form.dataset.id);
+  if (!d) { closeModal(); return; }
+  var amt = toCents(form.elements.amount.value);
+  if (isNaN(amt) || amt <= 0) { showFormError(form, 'Enter a payment amount greater than $0.'); return; }
+  var date = form.elements.date.value || todayISO();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayISO();
+  var applied = Math.min(amt, d.balance);
+  d.balance -= applied;
+  state.payments.push({ id: uid(), debtId: d.id, debtName: d.name, amount: applied, date: date, created: Date.now() });
+  closeModal();
+  commit();
+  if (d.balance === 0) toast('\uD83C\uDF89 ' + d.name + ' is paid off!' + (applied < amt ? ' Applied ' + fmt(applied) + '.' : ''), true);
+  else toast('Payment of ' + fmt(applied) + ' logged', true);
+}
+function openEdit(id){
+  var d = findDebt(id); if (!d) return;
+  openModal('<h3>Edit Debt</h3><p class="sub">Update details for ' + esc(d.name) + '.</p><form id="editForm" data-id="' + esc(d.id) + '" novalidate>' + debtFields(d) +
+    '<div class="modal-actions"><button class="btn" type="button" data-m="cancel">Cancel</button><button class="btn btn-primary" type="submit">Save Changes</button></div></form>');
+}
+function saveEdit(form){
+  var d = findDebt(form.dataset.id);
+  if (!d) { closeModal(); return; }
+  var r = readDebtForm(form);
+  if (r.error) { showFormError(form, r.error); return; }
+  var old = d.name;
+  Object.keys(r.data).forEach(function(k){ d[k] = r.data[k]; });
+  if (old !== d.name) state.payments.forEach(function(p){ if (p.debtId === d.id) p.debtName = d.name; });
+  closeModal();
+  commit();
+  toast('Debt updated', true);
+}
+function deleteDebt(id){
+  var d = findDebt(id); if (!d) return;
+  confirmBox('Delete ' + esc(d.name) + '?', 'This removes the debt from your plan. Logged payments stay in your history. This can\u2019t be undone.', 'Delete').then(function(ok){
+    if (!ok) return;
+    state.debts = state.debts.filter(function(x){ return x.id !== id; });
+    commit();
+    toast('Debt deleted');
+  });
+}
+function deletePayment(pid){
+  var p = null;
+  state.payments.forEach(function(x){ if (x.id === pid) p = x; });
+  if (!p) return;
+  var d = findDebt(p.debtId);
+  var msg = d ? 'This restores ' + fmt(p.amount) + ' to the ' + esc(d.name) + ' balance.' : 'The debt for this payment was deleted, so no balance will change.';
+  confirmBox('Delete this payment?', msg, 'Delete').then(function(ok){
+    if (!ok) return;
+    if (d) { d.balance += p.amount; d.start = Math.max(d.start, d.balance); }
+    state.payments = state.payments.filter(function(x){ return x.id !== pid; });
+    commit();
+    toast(d ? 'Payment removed \u2014 balance restored' : 'Payment removed');
+  });
+}
+function setExtra(c){
+  state.extra = Math.max(0, Math.min(c, 1e10));
+  save(); render();
+}
+function showTab(name){
+  $$('.tab').forEach(function(t){ t.classList.toggle('active', t.id === 'tab-' + name); });
+  $$('.nav-btn').forEach(function(b){ var on = b.dataset.tab === name; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- Export / backup ---------- */
+function download(filename, content, mime){
+  try {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener'; a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 2000);
+    return true;
+  } catch (e) { toast('Download failed on this browser.'); return false; }
+}
+function csvCell(v){
+  var s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function exportCSV(){
+  var plan = P.plan, rows = [], map = {};
+  plan.debts.forEach(function(x){ map[x.id] = x; });
+  var T = totals();
+  rows.push(['Debt Snowball & Payoff Planner Export']);
+  rows.push(['Generated', todayISO()]);
+  rows.push(['Strategy', stratName(state.strategy)]);
+  rows.push(['Extra Monthly Payment', plain(state.extra)]);
+  rows.push(['Monthly Debt Budget', plain(T.mins + state.extra)]);
+  rows.push(['Projected Debt-Free', state.debts.some(function(d){ return d.balance > 0; }) ? (plan.feasible ? monthLong(plan.months) : 'Not reachable') : 'Debt-free']);
+  rows.push(['Projected Total Interest', plan.feasible ? plain(plan.totalInterest) : 'N/A']);
+  rows.push([]);
+  rows.push(['DEBTS']);
+  rows.push(['Name','Category','Current Balance','Starting Balance','APR %','Minimum Payment','Due Day','Projected Payoff','Projected Interest']);
+  orderedDebts().forEach(function(d){
+    var x = map[d.id];
+    rows.push([d.name, d.category, plain(d.balance), plain(Math.max(d.start, d.balance)), d.apr, plain(d.min), d.due,
+      d.balance <= 0 ? 'Paid off' : (x && x.month ? monthShort(x.month) : 'Not reachable'), x ? plain(x.interest) : '0.00']);
+  });
+  rows.push([]);
+  rows.push(['PAYOFF PLAN (' + stratName(state.strategy).toUpperCase() + ')']);
+  rows.push(['Month #','Month','Total Paid','Principal','Interest','Remaining Balance','Paid Off This Month']);
+  plan.schedule.forEach(function(r){
+    rows.push([r.m, monthShort(r.m), plain(r.paid), plain(r.principal), plain(r.interest), plain(r.remaining), r.payoffs.join('; ')]);
+  });
+  rows.push([]);
+  rows.push(['PAYMENT HISTORY']);
+  rows.push(['Date','Debt','Amount']);
+  state.payments.slice().sort(function(a, b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }).forEach(function(p){
+    rows.push([p.date, p.debtName, plain(p.amount)]);
+  });
+  var csv = '\uFEFF' + rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n');
+  if (download('debt-payoff-plan-' + todayISO() + '.csv', csv, 'text/csv;charset=utf-8')) toast('CSV exported', true);
+}
+function backup(){
+  var data = JSON.stringify({ app: 'debt-snowball-planner', exported: new Date().toISOString(), version: state.version, sample: state.sample, strategy: state.strategy, extra: state.extra, debts: state.debts, payments: state.payments }, null, 2);
+  if (download('debt-planner-backup-' + todayISO() + '.json', data, 'application/json')) toast('Backup downloaded', true);
+}
+function restoreFile(file){
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var parsed;
+    try { parsed = normalize(JSON.parse(String(reader.result))); }
+    catch (e) { toast(e && e.message && e.message.indexOf('backup') >= 0 ? e.message : 'That file couldn\u2019t be read as a backup.'); return; }
+    confirmBox('Restore this backup?', 'This replaces your current data with ' + parsed.debts.length + ' debts and ' + parsed.payments.length + ' payments from the file.', 'Restore', false).then(function(ok){
+      if (!ok) return;
+      state = parsed; commit(); toast('Data restored', true);
+    });
+  };
+  reader.onerror = function(){ toast('Could not read that file.'); };
+  reader.readAsText(file);
+}
+
+/* ---------- Events ---------- */
+function bind(){
+  $$('.nav-btn').forEach(function(b){ b.addEventListener('click', function(){ showTab(b.dataset.tab); }); });
+
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    var strat = t.closest('[data-strategy]');
+    if (strat) { state.strategy = strat.dataset.strategy === 'avalanche' ? 'avalanche' : 'snowball'; save(); render(); return; }
+    var go = t.closest('[data-goto]');
+    if (go) { showTab(go.dataset.goto); return; }
+    if (t.closest('#clearSample')) {
+      state = emptyState(); commit();
+      var f = $('#addForm'); f.hidden = false; $('#addToggle').setAttribute('aria-expanded', 'true');
+      toast('Sample data cleared \u2014 add your first debt');
+      return;
+    }
+  });
+
+  $$('.pill[data-preset]').forEach(function(b){
+    b.addEventListener('click', function(){ setExtra(+b.dataset.preset); });
+  });
+  var ei = $('#extraInput');
+  ei.addEventListener('input', function(){
+    var v = ei.value.trim();
+    var c = v === '' ? 0 : toCents(v);
+    if (isNaN(c) || c < 0) return; // ignore partial/invalid input while typing
+    setExtra(c);
+  });
+  ei.addEventListener('blur', function(){ ei.value = state.extra ? plain(state.extra) : ''; });
+
+  // Add debt
+  var addForm = $('#addForm');
+  addForm.innerHTML = debtFields() + '<button type="submit" class="btn btn-primary block">Add Debt</button>';
+  $('#addToggle').addEventListener('click', function(){
+    var open = addForm.hidden;
+    addForm.hidden = !open;
+    this.setAttribute('aria-expanded', String(open));
+  });
+  addForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    var r = readDebtForm(addForm);
+    if (r.error) { showFormError(addForm, r.error); return; }
+    showFormError(addForm, null);
+    var d = r.data; d.id = uid();
+    state.debts.push(d);
+    addForm.reset();
+    commit();
+    toast(d.name + ' added', true);
+  });
+
+  // Debt list actions
+  $('#debtList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    var id = b.dataset.id;
+    if (b.dataset.act === 'log') openLogPayment(id);
+    else if (b.dataset.act === 'edit') openEdit(id);
+    else if (b.dataset.act === 'del') deleteDebt(id);
+  });
+
+  // Payment history
+  $('#history').addEventListener('click', function(e){
+    var b = e.target.closest('[data-delpay]'); if (b) deletePayment(b.dataset.delpay);
+  });
+
+  // Schedule lazy render
+  $('#schedDetails').addEventListener('toggle', function(){ if (this.open) renderSchedule(); });
+
+  // Modal
+  modal.addEventListener('click', function(e){
+    var m = e.target.closest('[data-m]');
+    if (m) { closeModal(m.dataset.m === 'ok'); return; }
+    var fill = e.target.closest('[data-fill]');
+    if (fill) { var inp = modal.querySelector('input[name="amount"]'); if (inp) { inp.value = fill.dataset.fill; inp.focus(); } }
+  });
+  modal.addEventListener('submit', function(e){
+    e.preventDefault();
+    if (e.target.id === 'payForm') savePayment(e.target);
+    else if (e.target.id === 'editForm') saveEdit(e.target);
+  });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !modal.hidden) closeModal(false); });
+
+  // Summary buttons
+  $('#btnCsv').addEventListener('click', exportCSV);
+  $('#btnBackup').addEventListener('click', backup);
+  $('#btnRestore').addEventListener('click', function(){ $('#restoreInput').click(); });
+  $('#restoreInput').addEventListener('change', function(){ var f = this.files && this.files[0]; restoreFile(f); this.value = ''; });
+  $('#btnReset').addEventListener('click', function(){
+    confirmBox('Reset all data?', 'This permanently deletes every debt, payment, and setting on this device. Download a backup first if you might need it.', 'Reset Everything').then(function(ok){
+      if (!ok) return;
+      state = emptyState(); commit(); showTab('dashboard'); toast('All data reset');
+    });
+  });
+
+  // Keep in sync if edited in another tab
+  window.addEventListener('storage', function(e){
+    if (e.key !== KEY || !e.newValue) return;
+    try { state = normalize(JSON.parse(e.newValue)); render(); } catch (err) { /* ignore */ }
+  });
+}
+
+load();
+bind();
+render();
+})();
+</script>
+</body>
+</html>
